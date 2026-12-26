@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarih Tabuu — Osmanlı Sürümü</title>
+  <style>
+    :root {
+      --bordo: #5d1420;
+      --altin: #c89b3c;
+      --zumrut: #1b4d3e;
+      --kagit: #f4ebd6;
+      --koyu: #241914;
+    }
+    * { box-sizing: border-box; font-family: Georgia, "Times New Roman", serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #7c1d2d, var(--bordo) 65%, #2b070d);
+      color: var(--koyu);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--kagit);
+      border: 3px solid var(--altin);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      color: var(--bordo);
+      font-size: 24px;
+    }
+    .sub {
+      text-align: center;
+      font-size: 13px;
+      color: var(--zumrut);
+      margin-bottom: 16px;
+      font-weight: bold;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      background: var(--bordo);
+      color: var(--kagit);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .card {
+      background: #fffaf0;
+      border: 2px solid var(--altin);
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .topic {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--zumrut);
+      letter-spacing: 1px;
+      font-weight: bold;
+    }
+    .word {
+      font-size: 28px;
+      color: var(--bordo);
+      text-align: center;
+      margin: 12px 0;
+      font-weight: bold;
+    }
+    .taboo {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      text-align: center;
+    }
+    .taboo li {
+      background: #f2dfd9;
+      color: #6e1522;
+      margin: 5px auto;
+      padding: 6px 12px;
+      border-radius: 8px;
+      max-width: 240px;
+      font-size: 15px;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-ok { background: var(--zumrut); color: #fff; }
+    .btn-pass { background: var(--altin); color: #241914; }
+    .btn-taboo { background: #8f1d2c; color: #fff; }
+    .note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #efe3c6;
+      border-left: 4px solid var(--zumrut);
+      border-radius: 6px;
+      font-size: 13px;
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Tarih Tabuu</h1>
+    <div class="sub">Osmanlı Sürümü • KPSS Kavram Pratiği</div>
+    <div class="hud">
+      <span>Puan: <strong id="score">0</strong></span>
+      <span>Süre: <strong id="time">60</strong>s</span>
+      <span>Kart: <strong id="idx">1/6</strong></span>
+    </div>
+    <div class="card">
+      <div>
+        <div class="topic" id="topic">Konu</div>
+        <div class="word" id="word">Yükleniyor...</div>
+      </div>
+      <ul class="taboo" id="taboo"></ul>
+    </div>
+    <div class="note" id="note">Hap bilgi burada görünür.</div>
+    <div class="actions">
+      <button class="btn-taboo" onclick="nextCard(-1)">Tabu (-1)</button>
+      <button class="btn-pass" onclick="nextCard(0)">Pas</button>
+      <button class="btn-ok" onclick="nextCard(1)">Doğru (+1)</button>
+    </div>
+  </div>
+
+  <script>
+    const cards = [
+      { topic: "Osmanlı Kültür & Medeniyet", word: "İltizam", taboo: ["Vergi", "Mültezim", "İhale", "Tımar", "Toprak"], note: "Devlet vergilerinin açık artırmayla peşin toplanması sistemidir." },
+      { topic: "Osmanlı Kültür & Medeniyet", word: "Lonca", taboo: ["Esnaf", "Gedik", "Narh", "Ahi", "Çırak"], note: "Osmanlı'da üretim, kalite ve fiyat denetimi yapan esnaf örgütüdür." },
+      { topic: "Osmanlı Kuruluş", word: "Sazlıdere", taboo: ["Edirne", "Balkan", "Haçlı", "I. Murat", "Savaş"], note: "1363'te Edirne'nin fethinin yolunu açan Osmanlı-Bizans mücadelesidir." },
+      { topic: "Osmanlı Dağılma", word: "Islahat Fermanı", taboo: ["1856", "Azınlık", "Tanzimat", "Paris", "Gayrimüslim"], note: "1856'da gayrimüslimlere geniş haklar tanıyan fermanıdır." },
+      { topic: "Kurtuluş Savaşı", word: "Amasya Genelgesi", taboo: ["Milletin", "İstiklal", "Gerekçe", "Yöntem", "Mustafa Kemal"], note: "Milli Mücadele'nin gerekçe, amaç ve yöntemini ortaya koyan belgedir." },
+      { topic: "İnkılap Tarihi", word: "Tevhid-i Tedrisat", taboo: ["Eğitim", "Okul", "3 Mart", "Medrese", "Birleştirme"], note: "3 Mart 1924'te tüm eğitim kurumlarını Maarif Vekâletine bağlayan yasadır." }
+    ];
+
+    let i = 0, score = 0, time = 60;
+    function render() {
+      const c = cards[i % cards.length];
+      document.getElementById("topic").textContent = c.topic;
+      document.getElementById("word").textContent = c.word;
+      document.getElementById("note").textContent = "Hap Bilgi: " + c.note;
+      document.getElementById("score").textContent = score;
+      document.getElementById("idx").textContent = ((i % cards.length) + 1) + "/" + cards.length;
+      const ul = document.getElementById("taboo");
+      ul.innerHTML = "";
+      c.taboo.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+    }
+    function nextCard(delta) {
+      if (time <= 0) return;
+      score += delta;
+      i++;
+      render();
+    }
+    setInterval(() => {
+      if (time > 0) {
+        time--;
+        document.getElementById("time").textContent = time;
+      }
+    }, 1000);
+    render();
+  </script>
+</body>
+</html>
