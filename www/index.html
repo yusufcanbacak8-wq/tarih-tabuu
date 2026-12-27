@@ -25,7 +25,7 @@
     }
     .app {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--kagit);
       border: 3px solid var(--altin);
       border-radius: 16px;
@@ -33,16 +33,62 @@
       box-shadow: 0 16px 40px rgba(0,0,0,0.45);
     }
     h1 {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       text-align: center;
       color: var(--bordo);
-      font-size: 24px;
+      font-size: 25px;
     }
     .sub {
       text-align: center;
       font-size: 13px;
       color: var(--zumrut);
       margin-bottom: 16px;
+      font-weight: bold;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--bordo);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--altin);
+      background: #fffaf0;
+      color: var(--koyu);
+      font-size: 14px;
+    }
+    .field { margin-bottom: 12px; }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .team-box {
+      background: #fffaf0;
+      border: 2px solid var(--altin);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .team-box.active {
+      border-color: var(--zumrut);
+      background: #e6f3ee;
       font-weight: bold;
     }
     .hud {
@@ -52,15 +98,15 @@
       color: var(--kagit);
       padding: 10px 14px;
       border-radius: 10px;
-      margin-bottom: 14px;
-      font-size: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
     }
     .card {
       background: #fffaf0;
       border: 2px solid var(--altin);
       border-radius: 14px;
       padding: 18px;
-      min-height: 250px;
+      min-height: 245px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -69,7 +115,7 @@
       font-size: 12px;
       text-transform: uppercase;
       color: var(--zumrut);
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       font-weight: bold;
     }
     .word {
@@ -91,26 +137,9 @@
       margin: 5px auto;
       padding: 6px 12px;
       border-radius: 8px;
-      max-width: 240px;
+      max-width: 250px;
       font-size: 15px;
     }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 12px 8px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-ok { background: var(--zumrut); color: #fff; }
-    .btn-pass { background: var(--altin); color: #241914; }
-    .btn-taboo { background: #8f1d2c; color: #fff; }
     .note {
       margin-top: 12px;
       padding: 10px 12px;
@@ -120,71 +149,392 @@
       font-size: 13px;
       min-height: 44px;
     }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { width: 100%; background: var(--zumrut); color: #fff; padding: 13px; font-size: 15px; }
+    .btn-ok { background: var(--zumrut); color: #fff; }
+    .btn-pass { background: var(--altin); color: var(--koyu); }
+    .btn-taboo { background: #8f1d2c; color: #fff; }
+    .btn-soft { background: #e3d5b5; color: var(--koyu); }
+    .summary-box {
+      background: #fffaf0;
+      border: 2px solid var(--altin);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .winner {
+      font-size: 18px;
+      color: var(--zumrut);
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 13px;
+      padding-left: 18px;
+      margin: 8px 0 0;
+    }
+    .log-list li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
   <div class="app">
     <h1>Tarih Tabuu</h1>
     <div class="sub">Osmanlı Sürümü • KPSS Kavram Pratiği</div>
-    <div class="hud">
-      <span>Puan: <strong id="score">0</strong></span>
-      <span>Süre: <strong id="time">60</strong>s</span>
-      <span>Kart: <strong id="idx">1/6</strong></span>
-    </div>
-    <div class="card">
-      <div>
-        <div class="topic" id="topic">Konu</div>
-        <div class="word" id="word">Yükleniyor...</div>
+
+    <!-- ANA MENÜ / KURULUM EKRANI -->
+    <section id="setupScreen" class="screen active">
+      <div class="grid-2">
+        <div>
+          <label for="teamAInput">1. Takım Adı</label>
+          <input id="teamAInput" type="text" value="Divan" maxlength="18" />
+        </div>
+        <div>
+          <label for="teamBInput">2. Takım Adı</label>
+          <input id="teamBInput" type="text" value="Enderun" maxlength="18" />
+        </div>
       </div>
-      <ul class="taboo" id="taboo"></ul>
-    </div>
-    <div class="note" id="note">Hap bilgi burada görünür.</div>
-    <div class="actions">
-      <button class="btn-taboo" onclick="nextCard(-1)">Tabu (-1)</button>
-      <button class="btn-pass" onclick="nextCard(0)">Pas</button>
-      <button class="btn-ok" onclick="nextCard(1)">Doğru (+1)</button>
-    </div>
+
+      <div class="field">
+        <label for="topicSelect">Konu Seçimi</label>
+        <select id="topicSelect">
+          <option value="ALL">Tüm Konular (Karışık)</option>
+          <option value="Osmanlı Kültür & Medeniyet">Osmanlı Kültür & Medeniyet</option>
+          <option value="Osmanlı Kuruluş">Osmanlı Kuruluş</option>
+          <option value="Osmanlı Dağılma">Osmanlı Dağılma</option>
+          <option value="Kurtuluş Savaşı">Kurtuluş Savaşı</option>
+          <option value="İnkılap Tarihi">İnkılap Tarihi</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="durationSelect">Tur Süresi</label>
+          <select id="durationSelect">
+            <option value="60">60 Saniye</option>
+            <option value="90" selected>90 Saniye</option>
+            <option value="120">120 Saniye</option>
+          </select>
+        </div>
+        <div>
+          <label for="passSelect">Pas Hakkı</label>
+          <select id="passSelect">
+            <option value="3" selected>3 Pas</option>
+            <option value="5">5 Pas</option>
+            <option value="999">Sınırsız</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="goalSelect">Bitiş (Hedef Puan)</label>
+          <select id="goalSelect" onchange="toggleCustomGoal()">
+            <option value="15">15 Puan</option>
+            <option value="20" selected>20 Puan</option>
+            <option value="30">30 Puan</option>
+            <option value="50">50 Puan</option>
+            <option value="custom">Özel Gir...</option>
+          </select>
+        </div>
+        <div id="customGoalWrap" style="display:none;">
+          <label for="customGoalInput">Özel Hedef</label>
+          <input id="customGoalInput" type="number" min="5" max="200" value="25" />
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startMatch()">Oyunu Başlat</button>
+    </section>
+
+    <!-- OYUN EKRANI -->
+    <section id="gameScreen" class="screen">
+      <div class="scoreboard">
+        <div id="boxA" class="team-box"><span id="nameA">Divan</span><strong id="scoreA">0</strong></div>
+        <div id="boxB" class="team-box"><span id="nameB">Enderun</span><strong id="scoreB">0</strong></div>
+      </div>
+
+      <div class="hud">
+        <span>Sıra: <strong id="turnTeam">Divan</strong></span>
+        <span>Süre: <strong id="timeText">90</strong>s</span>
+        <span>Hedef: <strong id="goalText">20</strong></span>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="topic" id="topic">Konu</div>
+          <div class="word" id="word">Kart</div>
+        </div>
+        <ul class="taboo" id="taboo"></ul>
+      </div>
+
+      <div class="note" id="note">Hap bilgi burada görünür.</div>
+
+      <div class="actions">
+        <button class="btn-taboo" onclick="handleAction('taboo')">Tabu (-1)</button>
+        <button id="passBtn" class="btn-pass" onclick="handleAction('pass')">Pas (3)</button>
+        <button class="btn-ok" onclick="handleAction('ok')">Doğru (+1)</button>
+      </div>
+
+      <div class="sub-actions">
+        <button id="pauseBtn" class="btn-soft" onclick="togglePause()">Duraklat</button>
+        <button class="btn-soft" onclick="showSetup()">Menü / Yeni Oyun</button>
+      </div>
+    </section>
+
+    <!-- TUR / MAÇ SONU EKRANI -->
+    <section id="summaryScreen" class="screen">
+      <div class="summary-box">
+        <div id="winnerText" class="winner">Tur Bitti</div>
+        <div id="finalScores" style="text-align:center; font-size:14px;"></div>
+        <ul id="historyList" class="log-list"></ul>
+      </div>
+      <div class="sub-actions">
+        <button id="nextTurnBtn" class="btn-ok" onclick="startNextTurn()">Sonraki Tur</button>
+        <button class="btn-soft" onclick="showSetup()">Yeni Oyun Kur</button>
+      </div>
+    </section>
   </div>
 
   <script>
-    const cards = [
+    const ALL_CARDS = [
       { topic: "Osmanlı Kültür & Medeniyet", word: "İltizam", taboo: ["Vergi", "Mültezim", "İhale", "Tımar", "Toprak"], note: "Devlet vergilerinin açık artırmayla peşin toplanması sistemidir." },
       { topic: "Osmanlı Kültür & Medeniyet", word: "Lonca", taboo: ["Esnaf", "Gedik", "Narh", "Ahi", "Çırak"], note: "Osmanlı'da üretim, kalite ve fiyat denetimi yapan esnaf örgütüdür." },
+      { topic: "Osmanlı Kültür & Medeniyet", word: "Salyanesiz Eyalet", taboo: ["Tımar", "Yıllık", "Merkez", "Bütçe", "Eyalet"], note: "Vergilerin tımar sistemiyle toplandığı, hazineye doğrudan yıllık gitmeyen eyalettir." },
+      { topic: "Osmanlı Kültür & Medeniyet", word: "Vakıf", taboo: ["Hayır", "İmarethane", "Şifahane", "Mülk", "Bağış"], note: "Sosyal hizmetlerin devlet bütçesine yük olmadan yürütülmesini sağlayan kurumdur." },
       { topic: "Osmanlı Kuruluş", word: "Sazlıdere", taboo: ["Edirne", "Balkan", "Haçlı", "I. Murat", "Savaş"], note: "1363'te Edirne'nin fethinin yolunu açan Osmanlı-Bizans mücadelesidir." },
+      { topic: "Osmanlı Kuruluş", word: "Koyunhisar", taboo: ["Bafeus", "Osman Gazi", "Bizans", "1302", "İznik"], note: "1302'de Osmanlı'nın Bizans'a karşı ilk kesin zaferi sayılan muharebedir." },
+      { topic: "Osmanlı Kuruluş", word: "Ankara Savaşı", taboo: ["Timur", "Yıldırım", "Fetret", "1402", "Fil"], note: "1402'de yapılan ve Osmanlı'yı Fetret Devri'ne sokan savaştır." },
       { topic: "Osmanlı Dağılma", word: "Islahat Fermanı", taboo: ["1856", "Azınlık", "Tanzimat", "Paris", "Gayrimüslim"], note: "1856'da gayrimüslimlere geniş haklar tanıyan fermanıdır." },
+      { topic: "Osmanlı Dağılma", word: "Kanun-i Esasi", taboo: ["1876", "Meşrutiyet", "Mithat Paşa", "Anayasa", "II. Abdülhamit"], note: "Türk tarihinin ilk anayasasıdır ve I. Meşrutiyet ile yürürlüğe girmiştir." },
+      { topic: "Osmanlı Dağılma", word: "Düyun-u Umumiye", taboo: ["Borç", "İdare", "Avrupa", "Gelir", "1881"], note: "Osmanlı'nın dış borçlarını tahsil etmek için kurulan uluslararası idaredir." },
       { topic: "Kurtuluş Savaşı", word: "Amasya Genelgesi", taboo: ["Milletin", "İstiklal", "Gerekçe", "Yöntem", "Mustafa Kemal"], note: "Milli Mücadele'nin gerekçe, amaç ve yöntemini ortaya koyan belgedir." },
-      { topic: "İnkılap Tarihi", word: "Tevhid-i Tedrisat", taboo: ["Eğitim", "Okul", "3 Mart", "Medrese", "Birleştirme"], note: "3 Mart 1924'te tüm eğitim kurumlarını Maarif Vekâletine bağlayan yasadır." }
+      { topic: "Kurtuluş Savaşı", word: "Misak-ı Milli", taboo: ["Sınır", "Son Osmanlı", "Mebusan", "Mondros", "Kapitülasyon"], note: "Milli sınırların ve tam bağımsızlığın ilan edildiği son Osmanlı Mebusan kararıdır." },
+      { topic: "Kurtuluş Savaşı", word: "Tekalif-i Milliye", taboo: ["Yükümlülük", "Kütahya", "Eskişehir", "Ordu", "Vergi"], note: "Sakarya Savaşı öncesi ordunun ihtiyaçları için çıkarılan emirlerdir." },
+      { topic: "Kurtuluş Savaşı", word: "Mudanya", taboo: ["Ateşkes", "Doğu Trakya", "İstanbul", "İsmet Paşa", "1922"], note: "Kurtuluş Savaşı'nın silahlı dönemini bitiren ve Doğu Trakya'yı kurtaran ateşkesdir." },
+      { topic: "İnkılap Tarihi", word: "Tevhid-i Tedrisat", taboo: ["Eğitim", "Okul", "3 Mart", "Medrese", "Birleştirme"], note: "3 Mart 1924'te tüm eğitim kurumlarını Maarif Vekâletine bağlayan yasadır." },
+      { topic: "İnkılap Tarihi", word: "KabMime", taboo: ["Deniz", "Liman", "Millileştirme", "1926", "Yabancı"], note: "Türk karasularında yük ve yolcu taşıma hakkını Türk vatandaşlarına veren yasadır." },
+      { topic: "İnkılap Tarihi", word: "Türk Medeni Kanunu", taboo: ["1926", "İsviçre", "Nikâh", "Miras", "Şahitlik"], note: "1926'da kabul edilen ve hukukta laikleşme sağlayan temel kanundur." },
+      { topic: "İnkılap Tarihi", word: "Harf İnkılabı", taboo: ["1928", "Latin", "Alfabe", "Millet Mektepleri", "Yeni Türk"], note: "1 Kasım 1928'de yeni Türk harflerinin kabul edilmesiyle okuryazarlık seferberliği başlatılmıştır." }
     ];
 
-    let i = 0, score = 0, time = 60;
-    function render() {
-      const c = cards[i % cards.length];
-      document.getElementById("topic").textContent = c.topic;
-      document.getElementById("word").textContent = c.word;
-      document.getElementById("note").textContent = "Hap Bilgi: " + c.note;
-      document.getElementById("score").textContent = score;
-      document.getElementById("idx").textContent = ((i % cards.length) + 1) + "/" + cards.length;
+    let state = {
+      teams: ["Divan", "Enderun"],
+      scores: [0, 0],
+      activeTeam: 0,
+      goal: 20,
+      duration: 90,
+      timeLeft: 90,
+      passLimit: 3,
+      passLeft: 3,
+      paused: false,
+      deck: [],
+      cardIdx: 0,
+      turnLog: [],
+      timerId: null,
+      matchOver: false
+    };
+
+    function toggleCustomGoal() {
+      const val = document.getElementById("goalSelect").value;
+      document.getElementById("customGoalWrap").style.display = val === "custom" ? "block" : "none";
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function showSetup() {
+      clearInterval(state.timerId);
+      showScreen("setupScreen");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck() {
+      const topic = document.getElementById("topicSelect").value;
+      const filtered = topic === "ALL" ? ALL_CARDS : ALL_CARDS.filter(c => c.topic === topic);
+      state.deck = shuffle(filtered.length ? filtered : ALL_CARDS);
+      state.cardIdx = 0;
+    }
+
+    function startMatch() {
+      const a = (document.getElementById("teamAInput").value || "1. Takım").trim();
+      const b = (document.getElementById("teamBInput").value || "2. Takım").trim();
+      const goalSel = document.getElementById("goalSelect").value;
+      const customGoal = parseInt(document.getElementById("customGoalInput").value, 10);
+      const goal = goalSel === "custom" ? Math.max(5, isNaN(customGoal) ? 20 : customGoal) : parseInt(goalSel, 10);
+
+      state.teams = [a, b];
+      state.scores = [0, 0];
+      state.activeTeam = 0;
+      state.goal = goal;
+      state.duration = parseInt(document.getElementById("durationSelect").value, 10);
+      state.passLimit = parseInt(document.getElementById("passSelect").value, 10);
+      state.matchOver = false;
+
+      buildDeck();
+      startTurn();
+    }
+
+    function startTurn() {
+      clearInterval(state.timerId);
+      state.timeLeft = state.duration;
+      state.passLeft = state.passLimit;
+      state.paused = false;
+      state.turnLog = [];
+      document.getElementById("pauseBtn").textContent = "Duraklat";
+
+      showScreen("gameScreen");
+      renderGame();
+
+      state.timerId = setInterval(() => {
+        if (state.paused) return;
+        state.timeLeft--;
+        document.getElementById("timeText").textContent = state.timeLeft;
+        if (state.timeLeft <= 0) {
+          endTurn("Süre doldu");
+        }
+      }, 1000);
+    }
+
+    function renderGame() {
+      document.getElementById("nameA").textContent = state.teams[0];
+      document.getElementById("nameB").textContent = state.teams[1];
+      document.getElementById("scoreA").textContent = state.scores[0];
+      document.getElementById("scoreB").textContent = state.scores[1];
+      document.getElementById("boxA").classList.toggle("active", state.activeTeam === 0);
+      document.getElementById("boxB").classList.toggle("active", state.activeTeam === 1);
+
+      document.getElementById("turnTeam").textContent = state.teams[state.activeTeam];
+      document.getElementById("timeText").textContent = state.timeLeft;
+      document.getElementById("goalText").textContent = state.goal;
+
+      const passBtn = document.getElementById("passBtn");
+      if (state.passLimit >= 999) {
+        passBtn.textContent = "Pas (∞)";
+        passBtn.disabled = false;
+      } else {
+        passBtn.textContent = `Pas (${state.passLeft})`;
+        passBtn.disabled = state.passLeft <= 0;
+      }
+
+      const card = state.deck[state.cardIdx % state.deck.length];
+      document.getElementById("topic").textContent = card.topic;
+      document.getElementById("word").textContent = card.word;
+      document.getElementById("note").textContent = "Hap Bilgi: " + card.note;
+
       const ul = document.getElementById("taboo");
       ul.innerHTML = "";
-      c.taboo.forEach(t => {
+      card.taboo.forEach(t => {
         const li = document.createElement("li");
         li.textContent = t;
         ul.appendChild(li);
       });
     }
-    function nextCard(delta) {
-      if (time <= 0) return;
-      score += delta;
-      i++;
-      render();
-    }
-    setInterval(() => {
-      if (time > 0) {
-        time--;
-        document.getElementById("time").textContent = time;
+
+    function handleAction(type) {
+      if (state.paused || state.timeLeft <= 0) return;
+      const card = state.deck[state.cardIdx % state.deck.length];
+
+      if (type === "ok") {
+        state.scores[state.activeTeam] += 1;
+        state.turnLog.push(`+1 ${card.word} — ${card.note}`);
+      } else if (type === "taboo") {
+        state.scores[state.activeTeam] -= 1;
+        state.turnLog.push(`-1 Tabu: ${card.word} — ${card.note}`);
+      } else if (type === "pass") {
+        if (state.passLimit < 999 && state.passLeft <= 0) return;
+        if (state.passLimit < 999) state.passLeft -= 1;
+        state.turnLog.push(`Pas: ${card.word}`);
       }
-    }, 1000);
-    render();
+
+      state.cardIdx += 1;
+      if (state.cardIdx % state.deck.length === 0) {
+        state.deck = shuffle(state.deck);
+      }
+
+      if (state.scores[state.activeTeam] >= state.goal) {
+        state.matchOver = true;
+        endTurn("Hedef puana ulaşıldı!");
+        return;
+      }
+
+      renderGame();
+    }
+
+    function togglePause() {
+      state.paused = !state.paused;
+      document.getElementById("pauseBtn").textContent = state.paused ? "Devam Et" : "Duraklat";
+    }
+
+    function endTurn(reason) {
+      clearInterval(state.timerId);
+      showScreen("summaryScreen");
+
+      const [sA, sB] = state.scores;
+      const [nA, nB] = state.teams;
+      let winnerMsg = `${reason} — Sıra ${state.teams[1 - state.activeTeam]} takımında`;
+
+      if (sA >= state.goal && sA > sB) {
+        winnerMsg = `Kazanan: ${nA}! (${state.goal} puana ulaştı)`;
+      } else if (sB >= state.goal && sB > sA) {
+        winnerMsg = `Kazanan: ${nB}! (${state.goal} puana ulaştı)`;
+      }
+
+      document.getElementById("winnerText").textContent = winnerMsg;
+      document.getElementById("finalScores").textContent = `${nA}: ${sA}  |  ${nB}: ${sB}  (Hedef: ${state.goal})`;
+
+      const list = document.getElementById("historyList");
+      list.innerHTML = "";
+      if (!state.turnLog.length) {
+        const li = document.createElement("li");
+        li.textContent = "Bu turda kart kaydı oluşmadı.";
+        list.appendChild(li);
+      } else {
+        state.turnLog.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById("nextTurnBtn").style.display = state.matchOver ? "none" : "inline-block";
+    }
+
+    function startNextTurn() {
+      state.activeTeam = 1 - state.activeTeam;
+      startTurn();
+    }
   </script>
 </body>
 </html>
