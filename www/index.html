@@ -105,8 +105,8 @@
       background: #fffaf0;
       border: 2px solid var(--altin);
       border-radius: 14px;
-      padding: 18px;
-      min-height: 245px;
+      padding: 20px;
+      min-height: 290px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -119,10 +119,10 @@
       font-weight: bold;
     }
     .word {
-      font-size: 28px;
+      font-size: 30px;
       color: var(--bordo);
       text-align: center;
-      margin: 12px 0;
+      margin: 14px 0;
       font-weight: bold;
     }
     .taboo {
@@ -134,20 +134,34 @@
     .taboo li {
       background: #f2dfd9;
       color: #6e1522;
-      margin: 5px auto;
-      padding: 6px 12px;
+      margin: 6px auto;
+      padding: 7px 12px;
       border-radius: 8px;
-      max-width: 250px;
+      max-width: 260px;
       font-size: 15px;
     }
-    .note {
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: #efe3c6;
-      border-left: 4px solid var(--zumrut);
-      border-radius: 6px;
-      font-size: 13px;
-      min-height: 44px;
+    .pause-screen {
+      background: #fffaf0;
+      border: 2px solid var(--altin);
+      border-radius: 14px;
+      padding: 36px 20px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+    .pause-title {
+      font-size: 24px;
+      color: var(--bordo);
+      font-weight: bold;
+    }
+    .pause-sub {
+      font-size: 14px;
+      color: var(--zumrut);
+      margin-bottom: 8px;
     }
     .actions {
       display: grid;
@@ -178,25 +192,23 @@
     .summary-box {
       background: #fffaf0;
       border: 2px solid var(--altin);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 34px 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .score-line {
+      font-size: 28px;
+      color: var(--bordo);
+      font-weight: bold;
+      margin: 8px 0;
     }
     .winner {
-      font-size: 18px;
+      font-size: 16px;
       color: var(--zumrut);
       font-weight: bold;
-      text-align: center;
-      margin-bottom: 8px;
+      margin-top: 8px;
     }
-    .log-list {
-      max-height: 220px;
-      overflow-y: auto;
-      font-size: 13px;
-      padding-left: 18px;
-      margin: 8px 0 0;
-    }
-    .log-list li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -220,12 +232,12 @@
       <div class="field">
         <label for="topicSelect">Konu Seçimi</label>
         <select id="topicSelect">
-          <option value="ALL">Tüm Konular (Karışık)</option>
-          <option value="Osmanlı Kültür & Medeniyet">Osmanlı Kültür & Medeniyet</option>
-          <option value="Osmanlı Kuruluş">Osmanlı Kuruluş</option>
-          <option value="Osmanlı Dağılma">Osmanlı Dağılma</option>
-          <option value="Kurtuluş Savaşı">Kurtuluş Savaşı</option>
-          <option value="İnkılap Tarihi">İnkılap Tarihi</option>
+          <option value="ALL">Tüm Konular (250 Kart)</option>
+          <option value="Osmanlı Kültür & Medeniyet">Osmanlı Kültür & Medeniyet (50)</option>
+          <option value="Osmanlı Kuruluş">Osmanlı Kuruluş (50)</option>
+          <option value="Osmanlı Dağılma">Osmanlı Dağılma (50)</option>
+          <option value="Kurtuluş Savaşı">Kurtuluş Savaşı (50)</option>
+          <option value="İnkılap Tarihi">İnkılap Tarihi (50)</option>
         </select>
       </div>
 
@@ -281,7 +293,7 @@
         <span>Hedef: <strong id="goalText">20</strong></span>
       </div>
 
-      <div class="card">
+      <div id="cardView" class="card">
         <div>
           <div class="topic" id="topic">Konu</div>
           <div class="word" id="word">Kart</div>
@@ -289,9 +301,13 @@
         <ul class="taboo" id="taboo"></ul>
       </div>
 
-      <div class="note" id="note">Hap bilgi burada görünür.</div>
+      <div id="pauseView" class="pause-screen" style="display:none;">
+        <div class="pause-title">Oyun Duraklatıldı</div>
+        <div class="pause-sub">Kart gizlendi • Kalan süre: <strong id="pauseTime">90</strong>s</div>
+        <button class="btn-ok" style="width:200px;" onclick="togglePause()">Devam Et</button>
+      </div>
 
-      <div class="actions">
+      <div id="gameActions" class="actions">
         <button class="btn-taboo" onclick="handleAction('taboo')">Tabu (-1)</button>
         <button id="passBtn" class="btn-pass" onclick="handleAction('pass')">Pas (3)</button>
         <button class="btn-ok" onclick="handleAction('ok')">Doğru (+1)</button>
@@ -303,12 +319,11 @@
       </div>
     </section>
 
-    <!-- TUR / MAÇ SONU EKRANI -->
+    <!-- TUR / MAÇ SONU EKRANI (SADE SKOR) -->
     <section id="summaryScreen" class="screen">
       <div class="summary-box">
-        <div id="winnerText" class="winner">Tur Bitti</div>
-        <div id="finalScores" style="text-align:center; font-size:14px;"></div>
-        <ul id="historyList" class="log-list"></ul>
+        <div id="finalScores" class="score-line">Divan 0 — 0 Enderun</div>
+        <div id="winnerText" class="winner"></div>
       </div>
       <div class="sub-actions">
         <button id="nextTurnBtn" class="btn-ok" onclick="startNextTurn()">Sonraki Tur</button>
@@ -318,26 +333,272 @@
   </div>
 
   <script>
-    const ALL_CARDS = [
-      { topic: "Osmanlı Kültür & Medeniyet", word: "İltizam", taboo: ["Vergi", "Mültezim", "İhale", "Tımar", "Toprak"], note: "Devlet vergilerinin açık artırmayla peşin toplanması sistemidir." },
-      { topic: "Osmanlı Kültür & Medeniyet", word: "Lonca", taboo: ["Esnaf", "Gedik", "Narh", "Ahi", "Çırak"], note: "Osmanlı'da üretim, kalite ve fiyat denetimi yapan esnaf örgütüdür." },
-      { topic: "Osmanlı Kültür & Medeniyet", word: "Salyanesiz Eyalet", taboo: ["Tımar", "Yıllık", "Merkez", "Bütçe", "Eyalet"], note: "Vergilerin tımar sistemiyle toplandığı, hazineye doğrudan yıllık gitmeyen eyalettir." },
-      { topic: "Osmanlı Kültür & Medeniyet", word: "Vakıf", taboo: ["Hayır", "İmarethane", "Şifahane", "Mülk", "Bağış"], note: "Sosyal hizmetlerin devlet bütçesine yük olmadan yürütülmesini sağlayan kurumdur." },
-      { topic: "Osmanlı Kuruluş", word: "Sazlıdere", taboo: ["Edirne", "Balkan", "Haçlı", "I. Murat", "Savaş"], note: "1363'te Edirne'nin fethinin yolunu açan Osmanlı-Bizans mücadelesidir." },
-      { topic: "Osmanlı Kuruluş", word: "Koyunhisar", taboo: ["Bafeus", "Osman Gazi", "Bizans", "1302", "İznik"], note: "1302'de Osmanlı'nın Bizans'a karşı ilk kesin zaferi sayılan muharebedir." },
-      { topic: "Osmanlı Kuruluş", word: "Ankara Savaşı", taboo: ["Timur", "Yıldırım", "Fetret", "1402", "Fil"], note: "1402'de yapılan ve Osmanlı'yı Fetret Devri'ne sokan savaştır." },
-      { topic: "Osmanlı Dağılma", word: "Islahat Fermanı", taboo: ["1856", "Azınlık", "Tanzimat", "Paris", "Gayrimüslim"], note: "1856'da gayrimüslimlere geniş haklar tanıyan fermanıdır." },
-      { topic: "Osmanlı Dağılma", word: "Kanun-i Esasi", taboo: ["1876", "Meşrutiyet", "Mithat Paşa", "Anayasa", "II. Abdülhamit"], note: "Türk tarihinin ilk anayasasıdır ve I. Meşrutiyet ile yürürlüğe girmiştir." },
-      { topic: "Osmanlı Dağılma", word: "Düyun-u Umumiye", taboo: ["Borç", "İdare", "Avrupa", "Gelir", "1881"], note: "Osmanlı'nın dış borçlarını tahsil etmek için kurulan uluslararası idaredir." },
-      { topic: "Kurtuluş Savaşı", word: "Amasya Genelgesi", taboo: ["Milletin", "İstiklal", "Gerekçe", "Yöntem", "Mustafa Kemal"], note: "Milli Mücadele'nin gerekçe, amaç ve yöntemini ortaya koyan belgedir." },
-      { topic: "Kurtuluş Savaşı", word: "Misak-ı Milli", taboo: ["Sınır", "Son Osmanlı", "Mebusan", "Mondros", "Kapitülasyon"], note: "Milli sınırların ve tam bağımsızlığın ilan edildiği son Osmanlı Mebusan kararıdır." },
-      { topic: "Kurtuluş Savaşı", word: "Tekalif-i Milliye", taboo: ["Yükümlülük", "Kütahya", "Eskişehir", "Ordu", "Vergi"], note: "Sakarya Savaşı öncesi ordunun ihtiyaçları için çıkarılan emirlerdir." },
-      { topic: "Kurtuluş Savaşı", word: "Mudanya", taboo: ["Ateşkes", "Doğu Trakya", "İstanbul", "İsmet Paşa", "1922"], note: "Kurtuluş Savaşı'nın silahlı dönemini bitiren ve Doğu Trakya'yı kurtaran ateşkesdir." },
-      { topic: "İnkılap Tarihi", word: "Tevhid-i Tedrisat", taboo: ["Eğitim", "Okul", "3 Mart", "Medrese", "Birleştirme"], note: "3 Mart 1924'te tüm eğitim kurumlarını Maarif Vekâletine bağlayan yasadır." },
-      { topic: "İnkılap Tarihi", word: "KabMime", taboo: ["Deniz", "Liman", "Millileştirme", "1926", "Yabancı"], note: "Türk karasularında yük ve yolcu taşıma hakkını Türk vatandaşlarına veren yasadır." },
-      { topic: "İnkılap Tarihi", word: "Türk Medeni Kanunu", taboo: ["1926", "İsviçre", "Nikâh", "Miras", "Şahitlik"], note: "1926'da kabul edilen ve hukukta laikleşme sağlayan temel kanundur." },
-      { topic: "İnkılap Tarihi", word: "Harf İnkılabı", taboo: ["1928", "Latin", "Alfabe", "Millet Mektepleri", "Yeni Türk"], note: "1 Kasım 1928'de yeni Türk harflerinin kabul edilmesiyle okuryazarlık seferberliği başlatılmıştır." }
-    ];
+    const BASE_CARDS = {
+      "Osmanlı Kültür & Medeniyet": [
+        ["İltizam", ["Vergi", "Mültezim", "İhale", "Tımar", "Toprak"]],
+        ["Lonca", ["Esnaf", "Gedik", "Narh", "Ahi", "Çırak"]],
+        ["Salyanesiz Eyalet", ["Tımar", "Yıllık", "Merkez", "Bütçe", "Eyalet"]],
+        ["Vakıf", ["Hayır", "İmarethane", "Şifahane", "Mülk", "Bağış"]],
+        ["Divan-ı Hümayun", ["Meclis", "Sadrazam", "Kubbealtı", "Karar", "Vezir"]],
+        ["Tımar Sistemi", ["Dirlik", "Sipahi", "Asker", "Toprak", "Vergi"]],
+        ["Enderun", ["Saray", "Okul", "Devşirme", "Topkapı", "Memur"]],
+        ["Medrese", ["Eğitim", "Müderris", "Sahn-ı Seman", "Talebe", "İlim"]],
+        ["Şeyhülislam", ["Fetva", "İlmiye", "Bab-ı Meşihat", "Dini", "Sınıf"]],
+        ["Kadı", ["Mahkeme", "Hukuk", "Şer'i", "Sancak", "Yargıç"]],
+        ["Nişancı", ["Tuğra", "Tahrir", "Defter", "Arazi", "Mühür"]],
+        ["Defterdar", ["Maliye", "Hazine", "Bütçe", "Gelir", "Gider"]],
+        ["Kazasker", ["Kadı", "Müderris", "Adalet", "Divan", "Atama"]],
+        ["Kaptan-ı Derya", ["Donanma", "Deniz", "Cezayirli", "Paşa", "Bahriye"]],
+        ["Devşirme", ["Pençik", "Hristiyan", "Acemi", "Ocağı", "Çocuk"]],
+        ["Yeniçeri", ["Kapıkulu", "Ulufe", "Cülus", "Piyade", "Ocak"]],
+        ["Sipahi", ["Atlı", "Tımar", "Eyalet", "Savaş", "Dirlik"]],
+        ["Akıncı", ["Sınır", "Keşif", "Atlı", "Balkan", "Baskın"]],
+        ["Kervansaray", ["Ticaret", "Yol", "Han", "Konaklama", "Kervan"]],
+        ["Bedesten", ["Çarşı", "Kapalı", "Kumaş", "Mücevher", "Ticaret"]],
+        ["Narh", ["Fiyat", "Tavan", "Lonca", "Denetim", "Esnaf"]],
+        ["Gedik", ["Dükkan", "Ruhsat", "Esnaf", "İmtiyaz", "Meslek"]],
+        ["İmarethane", ["Aşevi", "Yoksul", "Vakıf", "Yemek", "Külliye"]],
+        ["Bimarhane", ["Hastane", "Akıl", "Tedavi", "Şifahane", "Vakıf"]],
+        ["Harem", ["Saray", "Valide", "Sultan", "Eğitim", "Özel"]],
+        ["Müsadere", ["El Koyma", "Mal", "Mülk", "Hazine", "Özel"]],
+        ["Cizye", ["Gayrimüslim", "Askerlik", "Vergi", "Koruma", "Hazine"]],
+        ["Avarız", ["Olağanüstü", "Vergi", "Savaş", "Afet", "Hane"]],
+        ["Öşür", ["Ürün", "Müslüman", "Toprak", "Vergi", "Şer'i"]],
+        ["Haraç", ["Gayrimüslim", "Toprak", "Vergi", "Ürün", "Hazine"]],
+        ["Malikane", ["Ömür Boyu", "İltizam", "İhale", "Gelir", "Toprak"]],
+        ["Mukataa", ["Gelir", "Hazine", "İltizam", "Kaynak", "Vergi"]],
+        ["İhtisap", ["Belediye", "Zabıta", "Çarşı", "Vergi", "Pazar"]],
+        ["Subaşı", ["Güvenlik", "Şehir", "Asayiş", "Polis", "Sancak"]],
+        ["Sancakbeyi", ["Yönetim", "Eyalet", "Asker", "Alaybeyi", "Vali"]],
+        ["Beylerbeyi", ["Eyalet", "Vali", "Rumeli", "Anadolu", "Yönetim"]],
+        ["Tahrir Defteri", ["Sayım", "Toprak", "Nüfus", "Gelir", "Nişancı"]],
+        ["Mühimme Defteri", ["Divan", "Karar", "Kayıt", "Ferman", "Arşiv"]],
+        ["Şeriye Sicili", ["Kadı", "Mahkeme", "Kayıt", "Hukuk", "Defter"]],
+        ["Cülus Bahşişi", ["Taht", "Yeniçeri", "Padişah", "Hediyelik", "Para"]],
+        ["Ulufe", ["Maaş", "Üç Ay", "Yeniçeri", "Kapıkulu", "Ödeme"]],
+        ["Minyatür", ["Nakış", "Resim", "Perspektif", "Matrakçı", "Levni"]],
+        ["Hat Sanatı", ["Yazı", "Hattat", "Kalem", "Hilye", "Hafız Osman"]],
+        ["Ebru", ["Su", "Kağıt", "Kitre", "Boya", "Sanat"]],
+        ["Çini", ["İznik", "Kütahya", "Seramik", "Cami", "Sır"]],
+        ["Külliye", ["Cami", "Medrese", "Kompleks", "Vakıf", "İmarethane"]],
+        ["Menzil", ["Posta", "Haberleşme", "Yol", "At", "Teşkilat"]],
+        ["Ahi Evran", ["Kırşehir", "Esnaf", "Lonca", "Deri", "Birlik"]],
+        ["Kaftan", ["Hilat", "Saray", "Kıyafet", "İpek", "Tören"]],
+        ["Tuğra", ["Mühür", "Padişah", "Nişancı", "Ferman", "İmza"]]
+      ],
+      "Osmanlı Kuruluş": [
+        ["Sazlıdere", ["Edirne", "Balkan", "Haçlı", "I. Murat", "Savaş"]],
+        ["Koyunhisar", ["Bafeus", "Osman Gazi", "Bizans", "1302", "İznik"]],
+        ["Ankara Savaşı", ["Timur", "Yıldırım", "Fetret", "1402", "Fil"]],
+        ["Söğüt", ["Domaniç", "Kayı", "Bilecik", "Yaylak", "Kışlak"]],
+        ["Bilecik", ["Kadı", "İlk", "Osman Gazi", "Kale", "Kuruluş"]],
+        ["İznik", ["Orhan Gazi", "1331", "Başkent", "Bizans", "Medrese"]],
+        ["Palekanon", ["Maltepe", "Orhan Gazi", "Bizans", "1329", "Kocaeli"]],
+        ["Bursa", ["1326", "Orhan Gazi", "Başkent", "Türbe", "Fetih"]],
+        ["Çimpe Kalesi", ["Gelibolu", "Rumeli", "Süleyman Paşa", "Üs", "1353"]],
+        ["Edirne", ["1363", "Başkent", "Balkan", "Sazlıdere", "Murat"]],
+        ["Sırpsındığı", ["Haçlı", "I. Murat", "Meriç", "1364", "Balkan"]],
+        ["I. Kosova", ["Murat Hüdavendigar", "1389", "Sırp", "Şehit", "Haçlı"]],
+        ["Niğbolu", ["Yıldırım", "1396", "Haçlı", "Bulgaristan", "Zafer"]],
+        ["İstanbul Boğazı", ["Anadoluhisarı", "Güzelce", "Yıldırım", "Abdülmecit", "Kale"]],
+        ["Fetret Devri", ["1402", "Çelebi Mehmet", "İsa", "Musa", "Süleyman"]],
+        ["Çelebi Mehmet", ["İkinci Kurucu", "Fetret", "İzmir", "Şeyh Bedrettin", "Sultan"]],
+        ["Şeyh Bedrettin", ["İsyan", "Simavna", "Fetret", "Serez", "Tasavvuf"]],
+        ["Varna", ["II. Murat", "1444", "Haçlı", "Edirne-Segedin", "Zafer"]],
+        ["II. Kosova", ["1448", "Balkan", "Kesin", "II. Murat", "Haçlı"]],
+        ["İstanbul'un Fethi", ["1453", "Fatih", "Şahi", "Haliç", "Bizans"]],
+        ["Rumelihisarı", ["Boğazkesen", "1452", "Fatih", "Hızır", "Kale"]],
+        ["Anadoluhisarı", ["Güzelce", "Yıldırım", "Boğaz", "Hisar", "Karşı"]],
+        ["Sahn-ı Seman", ["Fatih", "Medrese", "Ali Kuşçu", "İstanbul", "Eğitim"]],
+        ["Otlukbeli", ["Akkoyunlu", "Uzun Hasan", "1473", "Fatih", "Doğu"]],
+        ["Kırım'ın Fethi", ["Gedik Ahmet", "1475", "Karadeniz", "Türk Gölü", "Giray"]],
+        ["Ceneviz", ["Galata", "Amasra", "Ticaret", "İtalyan", "Koloni"]],
+        ["Çaldıran", ["Safeviler", "Şah İsmail", "1514", "Yavuz", "Doğu"]],
+        ["Turnadağ", ["Dulkadiroğlu", "1515", "Beylik", "Yavuz", "Maraş"]],
+        ["Mercidabık", ["Memlük", "1516", "Suriye", "Yavuz", "Halep"]],
+        ["Ridaniye", ["Mısır", "1517", "Yavuz", "Halifelik", "Kahire"]],
+        ["Baharat Yolu", ["Hindistan", "Portekiz", "Mısır", "Ticaret", "Baharat"]],
+        ["Belgrad", ["1521", "Kanuni", "Orta Avrupa", "Tuna", "Kale"]],
+        ["Rodos", ["1522", "Sen Jan", "Şövalye", "Akdeniz", "Kanuni"]],
+        ["Mohaç", ["Macaristan", "1526", "İki Saat", "Kanuni", "Budin"]],
+        ["I. Viyana", ["1529", "Kanuni", "Kuşatma", "Mevsim", "Avusturya"]],
+        ["Preveze", ["Barbaros", "1538", "Haçlı", "Andrea Doria", "Akdeniz"]],
+        ["Cerbe", ["Piyale Paşa", "1560", "Akdeniz", "Donanma", "Trablus"]],
+        ["Hint Deniz Seferleri", ["Hadım Süleyman", "Portekiz", "Gücerat", "Basra", "Yemen"]],
+        ["İnebahtı", ["1571", "Kıbrıs", "Donanma", "Haçlı", "Sokollu"]],
+        ["Kıbrıs'ın Fethi", ["1571", "Lala Mustafa", "Venedik", "Akdeniz", "Ada"]],
+        ["Don-Volga", ["Kanal", "Rusya", "Sokollu", "Kuzey", "Proje"]],
+        ["Sokollu Mehmet", ["Sadrazam", "Üç Padişah", "Kanal", "Bosna", "Divan"]],
+        ["Girit", ["1669", "Fazıl Ahmet", "Venedik", "24 Yıl", "Akdeniz"]],
+        ["Hotin", ["Polonya", "Genç Osman", "1621", "Yeniçeri", "Lehistan"]],
+        ["Kasr-ı Şirin", ["1639", "İran", "Bugünkü Sınır", "IV. Murat", "Bağdat"]],
+        ["Bağdat", ["IV. Murat", "1638", "Safeviler", "Fetih", "Irak"]],
+        ["Uyvar", ["Köprülü Fazıl", "1663", "Avusturya", "Macaristan", "Kale"]],
+        ["Bucaş", ["Lehistan", "1672", "Podolya", "IV. Mehmet", "Antlaşma"]],
+        ["II. Viyana", ["Merzifonlu", "1683", "Kutsal İttifak", "Kuşatma", "Avusturya"]],
+        ["Karlofça", ["1699", "Büyük Kayıp", "Banat", "Mora", "Venedik"]]
+      ],
+      "Osmanlı Dağılma": [
+        ["Islahat Fermanı", ["1856", "Azınlık", "Tanzimat", "Paris", "Gayrimüslim"]],
+        ["Kanun-i Esasi", ["1876", "Meşrutiyet", "Mithat Paşa", "Anayasa", "II. Abdülhamit"]],
+        ["Düyun-u Umumiye", ["Borç", "İdare", "Avrupa", "Gelir", "1881"]],
+        ["Tanzimat Fermanı", ["Gülhane", "1839", "Mustafa Reşit", "Hukuk", "Kanun"]],
+        ["Sened-i İttifak", ["Ayan", "II. Mahmut", "1808", "Alemdar", "Yetki"]],
+        ["Vakayı Hayriye", ["Yeniçeri", "1826", "II. Mahmut", "Eşkinci", "Asakir"]],
+        ["Kavalalı Mehmet Ali", ["Mısır", "Vali", "Kütahya", "Hünkar İskelesi", "İsyan"]],
+        ["Hünkar İskelesi", ["1833", "Rusya", "Boğazlar", "Mısır", "Yardım"]],
+        ["Balta Limanı", ["1838", "İngiltere", "Serbest Ticaret", "Gümrük", "Lonca"]],
+        ["Londra Boğazlar", ["1841", "Mısır", "Uluslararası", "Kapalı", "Statü"]],
+        ["Kırım Savaşı", ["1853", "Floransa", "Telgraf", "Paris", "Rusya"]],
+        ["Paris Antlaşması", ["1856", "Avrupa Devleti", "Karadeniz", "Islahat", "Tarafsız"]],
+        ["93 Harbi", ["1877", "Rusya", "Ayastefanos", "Berlin", "Gazi Osman"]],
+        ["Ayastefanos", ["Yeşilköy", "1878", "Büyük Bulgaristan", "Berlin", "Rusya"]],
+        ["Berlin Antlaşması", ["1878", "Sırbistan", "Karadağ", "Romanya", "Ermeni"]],
+        ["Muharrem Kararnamesi", ["Borç", "1881", "İflas", "Avrupa", "Düyun-u"]],
+        ["Jön Türkler", ["İttihat", "Terakki", "Meşrutiyet", "Paris", "Muhalefet"]],
+        ["İkinci Meşrutiyet", ["1908", "31 Mart", "Selanik", "Niyazi", "Anayasa"]],
+        ["31 Mart Vakası", ["Rejim", "Hareket Ordusu", "Mahmut Şevket", "1909", "İsyan"]],
+        ["Trablusgarp", ["1911", "İtalya", "Uşi", "Enver Paşa", "Mustafa Kemal"]],
+        ["Uşi Antlaşması", ["1912", "Libya", "On İki Ada", "İtalya", "Emanet"]],
+        ["I. Balkan Savaşı", ["1912", "Arnavutluk", "Midye-Enez", "Londra", "İttifak"]],
+        ["Bab-ı Ali Baskını", ["1913", "İttihat", "Enver Paşa", "Edirne", "Darbe"]],
+        ["II. Balkan Savaşı", ["1913", "Bulgaristan", "Bükreş", "Edirne", "Kırklareli"]],
+        ["Sarıkamış", ["Kafkas", "1914", "Enver Paşa", "Kış", "Cephe"]],
+        ["Çanakkale Cephesi", ["1915", "Gelibolu", "Seyit", "Anafartalar", "İtilaf"]],
+        ["Kut'ül Amare", ["Irak", "Halil Paşa", "1916", "İngiliz", "Esir"]],
+        ["Sina-Filistin", ["Kanal", "Kudüs", "İngiliz", "Suriye", "Cephe"]],
+        ["Hicaz-Yemen", ["Fahrettin Paşa", "Medine", "Kutsal", "Şerif Hüseyin", "Cephe"]],
+        ["Galiçya", ["Avusturya", "Romanya", "Makedonya", "Yardım", "Cephe"]],
+        ["Wilson İlkeleri", ["1918", "Gizli Antlaşma", "Sömürge", "Self", "ABD"]],
+        ["Mondros", ["30 Ekim", "1918", "7. Madde", "24. Madde", "Ateşkes"]],
+        ["Paris Barış", ["1919", "İzmir", "Yunanistan", "Batı Anadolu", "Mandater"]],
+        ["Damat Ferit", ["Sadrazam", "Hürriyet", "İtilaf", "Amasya", "Hükümet"]],
+        ["Saltanat Şurası", ["Sevr", "1920", "İmza", "İstanbul", "Meclis"]],
+        ["Sevr Antlaşması", ["1920", "Ölü Doğan", "Mebusan", "Paylaşım", "Hukuksuz"]],
+        ["Nizam-ı Cedid", ["III. Selim", "İrad-ı Cedid", "Avrupa", "Ordu", "Kabakçı"]],
+        ["Kabakçı Mustafa", ["1807", "III. Selim", "Yeniçeri", "İsyan", "Alemdar"]],
+        ["Sekban-ı Cedid", ["II. Mahmut", "Alemdar", "Yeniçeri", "Asker", "Ocak"]],
+        ["Mekteb-i Harbiye", ["Subay", "II. Mahmut", "Askeri", "Okul", "Eğitim"]],
+        ["Takvim-i Vekayi", ["İlk Gazete", "1831", "Resmi", "II. Mahmut", "Basın"]],
+        ["Mecelle", ["Ahmet Cevdet", "Medeni", "İslam Hukuku", "Kanun", "Mahkeme"]],
+        ["Darülfünun", ["Üniversite", "Yükseköğretim", "İstanbul", "1900", "Eğitim"]],
+        ["Ziraat Bankası", ["Mithat Paşa", "Memleket Sandığı", "Çiftçi", "Kredi", "Tarım"]],
+        ["Hicaz Demiryolu", ["Hamidiye", "Şam", "Medine", "II. Abdülhamit", "Hat"]],
+        ["Teşkilat-ı Mahsusa", ["İstihbarat", "Enver Paşa", "Trablus", "Özel", "Gizli"]],
+        ["Halep", ["Suriye", "Son Savunma", "1918", "Mustafa Kemal", "Cephe"]],
+        ["İzmir'in İşgali", ["15 Mayıs", "1919", "Hasan Tahsin", "Yunan", "Hukuksuz"]],
+        ["Amiral Bristol", ["1919", "İzmir", "Rapor", "ABD", "Haklılık"]],
+        ["General Harbord", ["Doğu", "Ermeni", "Rapor", "1919", "ABD"]]
+      ],
+      "Kurtuluş Savaşı": [
+        ["Amasya Genelgesi", ["Milletin", "İstiklal", "Gerekçe", "Yöntem", "Mustafa Kemal"]],
+        ["Misak-ı Milli", ["Sınır", "Son Osmanlı", "Mebusan", "Mondros", "Kapitülasyon"]],
+        ["Tekalif-i Milliye", ["Yükümlülük", "Kütahya", "Eskişehir", "Ordu", "Vergi"]],
+        ["Mudanya", ["Ateşkes", "Doğu Trakya", "İstanbul", "İsmet Paşa", "1922"]],
+        ["Samsun", ["19 Mayıs", "1919", "Bandırma", "9. Ordu", "Müfettiş"]],
+        ["Havza Genelgesi", ["Miting", "Protesto", "İşgal", "Uyanış", "Mayıs"]],
+        ["Erzurum Kongresi", ["Doğu", "Manda", "Sınır", "Temsil Heyeti", "Bölgesel"]],
+        ["Sivas Kongresi", ["Ulusal", "İrade-i Milliye", "Manda", "Ali Galip", "Temsil"]],
+        ["Amasya Görüşmeleri", ["İstanbul Hükümeti", "Salih Paşa", "Mebusan", "Resmi", "Temsil"]],
+        ["Temsil Heyeti", ["Sivas", "Ankara", "Yürütme", "Heyet-i Temsiliye", "Kongre"]],
+        ["Kuvayımilliye", ["Bölgesel", "Düzensiz", "Milis", "Gönüllü", "Direniş"]],
+        ["Müdafaa-i Hukuk", ["Cemiyet", "Yerel", "Basın", "Kongre", "Direniş"]],
+        ["Birinci TBMM", ["23 Nisan", "1920", "Kurucu", "Güçler Birliği", "Olağanüstü"]],
+        ["Hıyanet-i Vataniye", ["İsyan", "TBMM", "İstiklal Mahkemesi", "Kanun", "Otorite"]],
+        ["Gümrü Antlaşması", ["Ermenistan", "Kazım Karabekir", "İlk", "Doğu", "1920"]],
+        ["Moskova Antlaşması", ["Sovyet", "Batum", "Misak-ı Milli", "1921", "Rusya"]],
+        ["Kars Antlaşması", ["Kafkas", "Cumhuriyet", "Doğu Sınırı", "1921", "Kesin"]],
+        ["Ankara İtilafnamesi", ["Fransa", "1921", "Güney", "Hatay", "Sınır"]],
+        ["I. İnönü", ["Çerkes Ethem", "Teşkilat-ı Esasiye", "İstiklal Marşı", "Londra", "1921"]],
+        ["II. İnönü", ["İsmet Paşa", "1921", "İtalyan", "Kütahya", "Zafer"]],
+        ["Kütahya-Eskişehir", ["Geri Çekilme", "Sakarya", "Başkomutanlık", "Tekalif", "1921"]],
+        ["Sakarya Savaşı", ["Hattı Müdafaa", "Melhame-i Kübra", "22 Gün", "Gazi", "1921"]],
+        ["Büyük Taarruz", ["Dumlupınar", "26 Ağustos", "30 Ağustos", "Başkomutan", "1922"]],
+        ["Lozan", ["1923", "İsmet Paşa", "Boğazlar", "Kapitülasyon", "Barış"]],
+        ["İstiklal Marşı", ["Mehmet Akif", "Burhanettin", "Tacettin", "1921", "Marş"]],
+        ["İstiklal Mahkemesi", ["Yargı", "TBMM", "Firar", "İsyan", "Olağanüstü"]],
+        ["Şeyh Sait", ["1925", "Terakkiperver", "Musul", "Doğu", "İsyan"]],
+        ["İzmir Suikasti", ["1926", "Ziya Hurşit", "Cumhuriyet", "İttihat", "Girişim"]],
+        ["Menemen Olayı", ["Kubilay", "1930", "Derviş Mehmet", "Laiklik", "İrtica"]],
+        ["Bursa Nutku", ["Gençlik", "Cumhuriyet", "1933", "Atatürk", "Koruma"]],
+        ["Hatay", ["1939", "Tayfur Sökmen", "Sancak", "Fransa", "Anavatan"]],
+        ["Sütçü İmam", ["Maraş", "Güney", "Fransız", "Kuvayi", "Direniş"]],
+        ["Şahin Bey", ["Antep", "Kiltepe", "Güney", "Fransız", "Savunma"]],
+        ["Ali Saip", ["Urfa", "Güney", "Fransız", "Kuvayi", "Direniş"]],
+        ["Karakol Cemiyeti", ["Gizli", "Silah", "İstanbul", "İttihat", "İstihbarat"]],
+        ["Mim Mim Grubu", ["İstihbarat", "Mühimmat", "İstanbul", "Ankara", "Gizli"]],
+        ["İrade-i Milliye", ["Sivas", "Gazete", "Kongre", "Basın", "Yayım"]],
+        ["Hakimiyet-i Milliye", ["Ankara", "Gazete", "TBMM", "Basın", "Yayım"]],
+        ["Anadolu Ajansı", ["Halide Edip", "Yunus Nadi", "1920", "Haber", "Ajans"]],
+        ["Çerkes Ethem", ["Kuvayi Seyyare", "Gediz", "I. İnönü", "İsyan", "Düzenli"]],
+        ["Ali Fuat Cebesoy", ["Moskova", "Sivas", "Elçi", "Batı Cephesi", "Komutan"]],
+        ["Refet Bele", ["Trakya", "İstanbul", "Komiser", "Güney", "Komutan"]],
+        ["Fevzi Çakmak", ["Genelkurmay", "Mareşal", "Sakarya", "Erkan-ı Harbiye", "Paşa"]],
+        ["Kazım Karabekir", ["Doğu", "15. Kolordu", "Gümrü", "Yetim", "Paşa"]],
+        ["Nenehatun", ["Aziziye", "Erzurum", "93 Harbi", "Kadın", "Kahraman"]],
+        ["Halide Edip", ["Sultanahmet", "Onbaşı", "Yazar", "Sakarya", "Edebiyat"]],
+        ["Sabiha Gökçen", ["Pilot", "Havacılık", "İlk", "Kadın", "Manevi"]],
+        ["Polatlı", ["Sakarya", "Ankara", "Dua Tepe", "Cephe", "Savunma"]],
+        ["Afyon", ["Kocatepe", "Büyük Taarruz", "26 Ağustos", "Zafer", "Şehir"]],
+        ["Boğazlar Komisyonu", ["Lozan", "Montrö", "Başkan", "Türk", "Uluslararası"]]
+      ],
+      "İnkılap Tarihi": [
+        ["Tevhid-i Tedrisat", ["Eğitim", "Okul", "3 Mart", "Medrese", "Birleştirme"]],
+        ["Kabotaj", ["Deniz", "Liman", "Millileştirme", "1926", "Yabancı"]],
+        ["Türk Medeni Kanunu", ["1926", "İsviçre", "Nikâh", "Miras", "Şahitlik"]],
+        ["Harf İnkılabı", ["1928", "Latin", "Alfabe", "Millet Mektepleri", "Yeni Türk"]],
+        ["Saltanatın Kaldırılması", ["1 Kasım", "1922", "Lozan", "Hilafet", "Egemenlik"]],
+        ["Cumhuriyetin İlanı", ["29 Ekim", "1923", "Kabine", "Başkan", "Rejim"]],
+        ["Halifeliğin Kaldırılması", ["3 Mart", "1924", "Şeriye", "Erkan-ı Harbiye", "Laiklik"]],
+        ["1924 Anayasası", ["Teşkilat-ı Esasiye", "Karma", "Çoğunlukçu", "Meclis", "Hukuk"]],
+        ["Şapka Kanunu", ["1925", "Kastamonu", "Kılık", "Kıyafet", "Modern"]],
+        ["Tekke ve Zaviyeler", ["1925", "Türbe", "Şeyh", "Derviş", "Laiklik"]],
+        ["Hafta Tatili", ["Cuma", "Pazar", "1935", "Çalışma", "Ekonomi"]],
+        ["Soyadı Kanunu", ["1934", "Atatürk", "Nüfus", "Eşitlik", "Resmi"]],
+        ["Kadın Hakları", ["1930", "1933", "1934", "Seçme", "Seçilme"]],
+        ["Millet Mektepleri", ["Başöğretmen", "1928", "Okuma", "Yazma", "Harf"]],
+        ["Türk Tarih Kurumu", ["1931", "Tarih", "Tezi", "Araştırma", "Akademi"]],
+        ["Türk Dil Kurumu", ["1932", "Güneş Dil", "Sözlük", "Türkçe", "Akademi"]],
+        ["Üniversite Reformu", ["1933", "Darülfünun", "Albert Malche", "İstanbul", "Bilim"]],
+        ["İzmir İktisat", ["1923", "Misak-ı İktisadi", "Kazım Karabekir", "Milli", "Ekonomi"]],
+        ["Aşar Vergisi", ["1925", "Köylü", "Çiftçi", "Ürün", "Kaldırma"]],
+        ["Teşvik-i Sanayi", ["1927", "Sanayi", "Devlet", "Yatırım", "Fabrika"]],
+        ["Beş Yıllık Sanayi", ["1934", "Sümerbank", "Etibank", "Planlı", "Devletçilik"]],
+        ["Merkez Bankası", ["1930", "Para", "Emisyon", "Banknot", "Ekonomi"]],
+        ["Cumhuriyetçilik", ["Milli Egemenlik", "Seçim", "Sandık", "Meclis", "İlke"]],
+        ["Milliyetçilik", ["Birlik", "Kültür", "Irkçı Değil", "Dil", "İlke"]],
+        ["Halkçılık", ["Eşitlik", "Sosyal Devlet", "İmtiyazsız", "Sınıf", "İlke"]],
+        ["Devletçilik", ["Ekonomi", "Sermaye", "Karma", "Plan", "İlke"]],
+        ["Laiklik", ["Din ve Devlet", "Vicdan", "Akıl", "Bilim", "İlke"]],
+        ["İnkılapçılık", ["Çağdaşlaşma", "Dinamik", "Sürekli", "Yenilik", "İlke"]],
+        ["Terakkiperver", ["1924", "İlk Muhalefet", "Kazım Karabekir", "Liberal", "Parti"]],
+        ["Serbest Cumhuriyet", ["1930", "Fethi Okyar", "Liberal", "Ekonomi", "Parti"]],
+        ["Montrö", ["1936", "Boğazlar", "Türk Egemenliği", "Komisyon", "Savaş Gemisi"]],
+        ["Sadabat Paktı", ["1937", "Doğu", "İran", "Irak", "Afganistan"]],
+        ["Balkan Antantı", ["1934", "Batı", "Yunanistan", "Yugoslavya", "Romanya"]],
+        ["Briand-Kellogg", ["1928", "Savaş", "Barış", "Pakt", "Uluslararası"]],
+        ["Milletler Cemiyeti", ["1932", "Cenevre", "Barış", "Üyelik", "Diplomatik"]],
+        ["Nüfus Mübadelesi", ["Etabli", "Yunanistan", "İstanbul", "Batı Trakya", "Göç"]],
+        ["Yabancı Okullar", ["Tevhid-i Tedrisat", "Fransa", "Denetim", "Müfettiş", "Eğitim"]],
+        ["Patrikhane", ["Lozan", "Ekümenik", "Fener", "İstanbul", "Kilise"]],
+        ["Vagon-Li", ["Türkçe", "Dil", "1929", "Demiryolu", "Olay"]],
+        ["Razgrad", ["Mezarlık", "Bulgaristan", "1933", "Protesto", "Basın"]],
+        ["Boğaziçi", ["1926", "Bozkurt-Lotus", "Fransa", "Lahey", "Mahkeme"]],
+        ["Hıfzıssıhha", ["Sağlık", "Refik Saydam", "Aşı", "Enstitü", "Tıp"]],
+        ["Köy Enstitüleri", ["Eğitim", "Öğretmen", "Tarım", "Üretim", "Kırsal"]],
+        ["1921 Teşkilat-ı Esasiye", ["Yumuşak", "Çerçeve", "Meclis Hükümeti", "Egemenlik", "Anayasa"]],
+        ["1937 Anayasa", ["Altı İlke", "Laiklik", "Cumhuriyet", "Değişiklik", "1924"]],
+        ["Ankara Hukuk", ["1925", "Adliye", "Hukukçu", "Yetiştirme", "Fakülte"]],
+        ["Mahmut Esat", ["Bozkurt", "Adalet", "Medeni", "Bakan", "Hukuk"]],
+        ["Yusuf Akçura", ["Üç Tarz-ı Siyaset", "Türk Tarih", "Tarihçi", "Fikir", "Kurum"]],
+        ["Ziya Gökalp", ["Türkçülük", "Sosyolog", "Hars", "Tehzip", "Kültür"]],
+        ["Falih Rıfkı", ["Çankaya", "Gazeteci", "Atatürk", "Yazar", "Anı"]]
+      ]
+    };
+
+    const ALL_CARDS = Object.entries(BASE_CARDS).flatMap(([topic, items]) =>
+      items.map(([word, taboo]) => ({ topic, word, taboo }))
+    );
 
     let state = {
       teams: ["Divan", "Enderun"],
@@ -351,7 +612,6 @@
       paused: false,
       deck: [],
       cardIdx: 0,
-      turnLog: [],
       timerId: null,
       matchOver: false
     };
@@ -411,10 +671,9 @@
       state.timeLeft = state.duration;
       state.passLeft = state.passLimit;
       state.paused = false;
-      state.turnLog = [];
-      document.getElementById("pauseBtn").textContent = "Duraklat";
 
       showScreen("gameScreen");
+      applyPauseState();
       renderGame();
 
       state.timerId = setInterval(() => {
@@ -422,9 +681,17 @@
         state.timeLeft--;
         document.getElementById("timeText").textContent = state.timeLeft;
         if (state.timeLeft <= 0) {
-          endTurn("Süre doldu");
+          endTurn();
         }
       }, 1000);
+    }
+
+    function applyPauseState() {
+      document.getElementById("cardView").style.display = state.paused ? "none" : "flex";
+      document.getElementById("gameActions").style.display = state.paused ? "none" : "grid";
+      document.getElementById("pauseView").style.display = state.paused ? "flex" : "none";
+      document.getElementById("pauseTime").textContent = state.timeLeft;
+      document.getElementById("pauseBtn").textContent = state.paused ? "Devam Et" : "Duraklat";
     }
 
     function renderGame() {
@@ -451,7 +718,6 @@
       const card = state.deck[state.cardIdx % state.deck.length];
       document.getElementById("topic").textContent = card.topic;
       document.getElementById("word").textContent = card.word;
-      document.getElementById("note").textContent = "Hap Bilgi: " + card.note;
 
       const ul = document.getElementById("taboo");
       ul.innerHTML = "";
@@ -464,18 +730,14 @@
 
     function handleAction(type) {
       if (state.paused || state.timeLeft <= 0) return;
-      const card = state.deck[state.cardIdx % state.deck.length];
 
       if (type === "ok") {
         state.scores[state.activeTeam] += 1;
-        state.turnLog.push(`+1 ${card.word} — ${card.note}`);
       } else if (type === "taboo") {
         state.scores[state.activeTeam] -= 1;
-        state.turnLog.push(`-1 Tabu: ${card.word} — ${card.note}`);
       } else if (type === "pass") {
         if (state.passLimit < 999 && state.passLeft <= 0) return;
         if (state.passLimit < 999) state.passLeft -= 1;
-        state.turnLog.push(`Pas: ${card.word}`);
       }
 
       state.cardIdx += 1;
@@ -485,7 +747,7 @@
 
       if (state.scores[state.activeTeam] >= state.goal) {
         state.matchOver = true;
-        endTurn("Hedef puana ulaşıldı!");
+        endTurn();
         return;
       }
 
@@ -494,40 +756,25 @@
 
     function togglePause() {
       state.paused = !state.paused;
-      document.getElementById("pauseBtn").textContent = state.paused ? "Devam Et" : "Duraklat";
+      applyPauseState();
     }
 
-    function endTurn(reason) {
+    function endTurn() {
       clearInterval(state.timerId);
       showScreen("summaryScreen");
 
       const [sA, sB] = state.scores;
       const [nA, nB] = state.teams;
-      let winnerMsg = `${reason} — Sıra ${state.teams[1 - state.activeTeam]} takımında`;
 
+      document.getElementById("finalScores").textContent = `${nA} ${sA} — ${sB} ${nB}`;
+
+      let winnerMsg = "";
       if (sA >= state.goal && sA > sB) {
-        winnerMsg = `Kazanan: ${nA}! (${state.goal} puana ulaştı)`;
+        winnerMsg = `Kazanan: ${nA}`;
       } else if (sB >= state.goal && sB > sA) {
-        winnerMsg = `Kazanan: ${nB}! (${state.goal} puana ulaştı)`;
+        winnerMsg = `Kazanan: ${nB}`;
       }
-
       document.getElementById("winnerText").textContent = winnerMsg;
-      document.getElementById("finalScores").textContent = `${nA}: ${sA}  |  ${nB}: ${sB}  (Hedef: ${state.goal})`;
-
-      const list = document.getElementById("historyList");
-      list.innerHTML = "";
-      if (!state.turnLog.length) {
-        const li = document.createElement("li");
-        li.textContent = "Bu turda kart kaydı oluşmadı.";
-        list.appendChild(li);
-      } else {
-        state.turnLog.forEach(item => {
-          const li = document.createElement("li");
-          li.textContent = item;
-          list.appendChild(li);
-        });
-      }
-
       document.getElementById("nextTurnBtn").style.display = state.matchOver ? "none" : "inline-block";
     }
 
